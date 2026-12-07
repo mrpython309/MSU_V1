@@ -165,7 +165,6 @@ Route::prefix('v1')->group(function () {
         Route::get('support-tickets/assignableusers/{id}',[SupportTicketActionController::class,'getAssignableUsers'])->name('api.support-tickets.assignableusers');
         Route::get('support-tickets/status', [SupportTicketsController::class, 'status'])->name('api.support-tickets.status');
         Route::get('support-tickets/priority', [SupportTicketsController::class, 'priority'])->name('api.support-tickets.priority');
-        Route::get('support-tickets/preview-ticket-number', [SupportTicketsController::class, 'previewTicketNumber'])->name('api.support-tickets.preview-ticket-number');
         Route::resource('support-tickets/commands',SupportTicketCommandsController::class)->names('api.support-tickets.commands');
         Route::resource('support-tickets',SupportTicketsController::class)->names('api.support-tickets');
 

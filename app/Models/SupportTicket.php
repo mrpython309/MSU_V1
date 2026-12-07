@@ -276,50 +276,21 @@ class SupportTicket extends Model
         return $number !== '' ? $number : '#'.$this->id;
     }
 
-    /**
-     * Resolve the company and branch codes used to format a support ticket number.
-     *
-     * @return array{0: string, 1: string}
-     */
-    public static function resolveTicketNumberCodes(?int $companyId = null, ?int $branchId = null): array
+    public function generateTicketNumber(?\DateTimeInterface $date = null): string
     {
-        $branch = $branchId
-            ? Branch::with('company:id,code')->find($branchId)
+        $branch = $this->branch_id
+            ? Branch::with('company:id,code')->find($this->branch_id)
             : null;
 
         $companyCode = $branch?->company?->code;
-        if (! $companyCode && $companyId) {
-            $companyCode = Company::query()->whereKey($companyId)->value('code');
+        if (! $companyCode && $this->company_id) {
+            $companyCode = Company::query()->whereKey($this->company_id)->value('code');
         }
 
         $branchCode = $branch?->code ?: ($branch?->name ?: 'BRN');
 
-        return [$companyCode ?: 'MSULLP', $branchCode];
-    }
-
-    public static function previewTicketNumber(
-        ?int $companyId = null,
-        ?int $branchId = null,
-        ?\DateTimeInterface $date = null
-    ): string {
-        [$companyCode, $branchCode] = static::resolveTicketNumberCodes($companyId, $branchId);
-
-        return app(DocumentNumberGenerator::class)->previewSupportTicketNumber(
-            $companyCode,
-            $branchCode,
-            $date ?? now()
-        );
-    }
-
-    public function generateTicketNumber(?\DateTimeInterface $date = null): string
-    {
-        [$companyCode, $branchCode] = static::resolveTicketNumberCodes(
-            $this->company_id ? (int) $this->company_id : null,
-            $this->branch_id ? (int) $this->branch_id : null
-        );
-
         return app(DocumentNumberGenerator::class)->nextSupportTicketNumber(
-            $companyCode,
+            $companyCode ?: 'MSULLP',
             $branchCode,
             $date ?? $this->created_at ?? now()
         );
