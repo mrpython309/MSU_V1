@@ -49,6 +49,13 @@ class AssetController extends Controller
     })
 
     ->when($request->status, function ($q) use ($request) {
+        if ($request->status === AssetStatus::UNDER_MAINTENANCE->value
+            && $request->query('status_scope') === 'dashboard') {
+            $q->whereRaw(Asset::sqlChartStatusBucketExpression().' = ?', [$request->status]);
+
+            return;
+        }
+
         $q->where('status', $request->status);
     })
 
