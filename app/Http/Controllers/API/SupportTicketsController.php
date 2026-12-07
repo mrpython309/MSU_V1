@@ -269,4 +269,19 @@ class SupportTicketsController extends Controller
 
         return $this->success($priority);
     }
+
+    public function previewTicketNumber(Request $request)
+    {
+        $validated = $request->validate([
+            'company_id' => ['nullable', 'integer', 'exists:companies,id'],
+            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+        ]);
+
+        return $this->success([
+            'ticket_number' => SupportTicket::previewTicketNumber(
+                isset($validated['company_id']) ? (int) $validated['company_id'] : null,
+                isset($validated['branch_id']) ? (int) $validated['branch_id'] : null
+            ),
+        ]);
+    }
 }
